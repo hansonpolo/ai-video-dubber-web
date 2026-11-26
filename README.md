@@ -121,7 +121,8 @@ brew install python@3.10 ffmpeg fontconfig
 ### 2. 安装 Python 项目
 
 ```bash
-cd /path/to/AI-Video-Dubber-Web
+git clone https://github.com/hansonpolo/ai-video-dubber-web.git
+cd ai-video-dubber-web
 bash scripts/install.sh
 ```
 

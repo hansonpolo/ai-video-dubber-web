@@ -42,6 +42,11 @@ dev = [
 [tool.setuptools.packages.find]
 include = ["dubber*"]
 
+[project.urls]
+Homepage = "https://github.com/hansonpolo/ai-video-dubber-web"
+Repository = "https://github.com/hansonpolo/ai-video-dubber-web"
+Issues = "https://github.com/hansonpolo/ai-video-dubber-web/issues"
+
 [tool.setuptools.package-data]
 dubber = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
 
