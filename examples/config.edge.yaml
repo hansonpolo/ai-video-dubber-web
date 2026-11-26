@@ -1,0 +1,48 @@
+# Generic profile: local faster-whisper ASR + Demucs separation + Edge neural TTS.
+# Install first: .venv/bin/pip install -e ".[asr,separation,edge]"
+# Edge TTS needs network access. It is a standard neural voice, not voice cloning.
+# Start with: DUBBER_CONFIG=examples/config.edge.yaml .venv/bin/python -m dubber
+server:
+  host: 127.0.0.1
+  port: 8000
+  data_dir: data
+  max_upload_mb: 2048
+  max_duration_seconds: 7200
+  max_concurrent_jobs: 1
+  min_free_disk_mb: 512
+
+pipeline:
+  source_language: zh
+  target_language: en
+  separation_provider: demucs
+  asr_provider: faster_whisper
+  diarization_provider: single
+  translation_provider: openai_compatible
+  tts_provider: edge
+  tts_fallback_provider: flite
+  clone_voice: false
+  allow_degraded_audio: false
+  skip_unfit: false
+  max_tempo: 1.25
+  allow_gap_borrowing: true
+  max_retranslation_retries: 1
+  subtitle_mode: box
+  bilingual: false
+
+adapters:
+  openai_compatible:
+    api_key_env: OPENAI_API_KEY
+    base_url: https://api.openai.com/v1
+    translation_model: gpt-4o-mini
+    timeout_seconds: 180
+    max_retries: 1
+    batch_size: 8
+    temperature: 0.2
+  faster_whisper:
+    model: base
+    device: cpu
+    compute_type: int8
+    beam_size: 5
+  demucs:
+    model: htdemucs
+    device: cpu

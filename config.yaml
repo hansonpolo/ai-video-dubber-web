@@ -1,0 +1,95 @@
+server:
+  host: 127.0.0.1
+  port: 8000
+  data_dir: data
+  max_upload_mb: 2048
+  max_duration_seconds: 7200
+  max_concurrent_jobs: 1
+  min_free_disk_mb: 512
+
+pipeline:
+  source_language: zh
+  target_language: en
+  separation_provider: demucs
+  asr_provider: faster_whisper
+  diarization_provider: single
+  translation_provider: openai_compatible
+  tts_provider: flite
+  tts_fallback_provider: flite
+  allow_degraded_audio: false
+  skip_unfit: false
+  clone_voice: true
+  max_tempo: 1.25
+  allow_gap_borrowing: true
+  max_borrow_before: 1.2
+  max_borrow_after: 1.8
+  gap_safety: 0.12
+  max_retranslation_retries: 1
+  min_segment_duration: 0.8
+  max_segment_duration: 12.0
+  max_segment_chars: 48
+  merge_gap: 0.35
+  max_merge_gap: 0.8
+  silence_noise_db: -35
+  silence_min_duration: 0.15
+  subtitle_mode: box
+  bilingual: false
+  subtitle_font: "Noto Sans CJK SC"
+  subtitle_font_size: 22
+  subtitle_primary_color: "#FFFFFF"
+  subtitle_outline_color: "#000000"
+  subtitle_margin_v: 22
+  subtitle_margin_lr: 28
+  mask_height_ratio: 0.18
+  mask_opacity: 0.58
+  blur_strength: 18
+  bgm_volume: 0.82
+  vocals_volume: 1.0
+  loudness_target: -16.0
+
+adapters:
+  openai_compatible:
+    api_key_env: OPENAI_API_KEY
+    base_url: https://api.openai.com/v1
+    translation_model: gpt-4o-mini
+    asr_model: whisper-1
+    tts_model: gpt-4o-mini-tts
+    tts_voice: alloy
+    timeout_seconds: 180
+    max_retries: 2
+    batch_size: 20
+  faster_whisper:
+    model: base
+    device: cpu
+    compute_type: int8
+    beam_size: 5
+    download_root: null
+  demucs:
+    model: htdemucs
+    device: cpu
+    segment: null
+  pyannote:
+    model: pyannote/speaker-diarization-3.1
+    token_env: HF_TOKEN
+  f5_tts:
+    model: F5TTS_v1_Base
+    device: cpu
+    seed: 42
+  flite:
+    voice: slt
+  edge:
+    # Online Microsoft Edge neural TTS. Not a local model and not voice cloning.
+    voice: en-US-GuyNeural
+    rate: "+0%"
+    volume: "+0%"
+    pitch: "+0Hz"
+    fallback_voices:
+      - en-US-ChristopherNeural
+      - en-GB-RyanNeural
+  mock:
+    fixture_path: null
+    tts_sample_rate: 24000
+    tts_base_duration: 0.32
+    tts_seconds_per_char: 0.045
+    tts_max_duration: 15.0
+    tone_frequency: 330.0

@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+*.egg-info
+.venv
+.reference
+models
+.autocase
+.pytest_cache
+.ruff_cache
+data
+runs
+tests
+*.log
+*.pyc
+__pycache__

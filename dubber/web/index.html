@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AI-Video-Dubber-Web：适配器驱动的视频翻译、配音、时间轴对齐与字幕渲染工作台。">
+  <title>AI Video Dubber · 视频翻译配音工作台</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="page-glow glow-one" aria-hidden="true"></div>
+  <div class="page-glow glow-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AI Video Dubber 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M7 10.5h5l3-3v17l-3-3H7a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11c1.7 1.4 2.6 3 2.6 5s-.9 3.6-2.6 5M22.5 7.5c2.8 2.4 4.2 5.2 4.2 8.5s-1.4 6.1-4.2 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-copy"><strong>AI VIDEO DUBBER</strong><small>语言不通，表达相通</small></span>
+    </a>
+    <nav class="top-actions" aria-label="辅助导航">
+      <span id="server-status" class="status-chip neutral"><i></i>正在连接服务</span>
+      <a class="text-link" href="/docs" target="_blank" rel="noreferrer">API 文档 <span>↗</span></a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">VIDEO TRANSLATION STUDIO / 01</p>
+        <h1>让世界，<br><span>听见你的视频。</span></h1>
+        <p class="hero-description">保留画面与背景声，理解每一句上下文，再用贴合原时间轴的英文配音重新表达。</p>
+      </div>
+      <div class="hero-note">
+        <span class="note-index">LOCAL-FIRST</span>
+        <p>模型可替换，过程可检查，<br>每一次对齐都有依据。</p>
+        <div class="hero-tags"><span>FFmpeg</span><span>Adapter API</span><span>Checkpoint</span></div>
+      </div>
+    </section>
+
+    <section id="health-banner" class="notice hidden" aria-live="polite">
+      <span class="notice-icon" aria-hidden="true">!</span>
+      <div><strong id="health-title">运行环境提示</strong><div id="health-warnings" class="notice-content"></div></div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel control-panel">
+        <div class="panel-heading">
+          <div><span class="section-number">01</span><h2>新建配音任务</h2></div>
+          <span id="limits-label" class="micro-label">读取限制中</span>
+        </div>
+
+        <form id="job-form" novalidate>
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="拖拽或选择视频文件">
+            <input id="file-input" type="file" accept=".mp4,.mov,.mkv,.webm,.avi,.m4v" hidden>
+            <div id="drop-empty" class="drop-empty">
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none"><path d="M20 27V9m0 0-7 7m7-7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 25v5a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+              <h3>把视频拖到这里</h3>
+              <p>或从电脑中选择一个文件 · 支持 MP4 / MOV / MKV / WEBM / AVI</p>
+              <button id="choose-file" class="button button-quiet" type="button">选择视频</button>
+            </div>
+            <div id="file-card" class="file-card hidden">
+              <span class="file-type">VIDEO</span>
+              <div class="file-copy"><strong id="file-name"></strong><span id="file-size"></span></div>
+              <button id="remove-file" class="icon-button" type="button" aria-label="移除已选文件">×</button>
+            </div>
+          </div>
+
+          <div class="primary-fields">
+            <label class="field">
+              <span>目标语言</span>
+              <select id="target_language" data-option="target_language">
+                <option value="en">English · 英语</option>
+                <option value="zh">中文 · Chinese</option>
+                <option value="es">Español · 西班牙语</option>
+                <option value="fr">Français · 法语</option>
+                <option value="de">Deutsch · 德语</option>
+                <option value="it">Italiano · 意大利语</option>
+                <option value="pt">Português · 葡萄牙语</option>
+                <option value="ja">日本語 · 日语</option>
+                <option value="ko">한국어 · 韩语</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>最大常规变速 <em>×</em></span>
+              <input id="max_tempo" data-option="max_tempo" type="number" min="1" max="2" step="0.05" value="1.25">
+            </label>
+            <label class="field">
+              <span>原字幕处理</span>
+              <select id="subtitle_mode" data-option="subtitle_mode">
+                <option value="box">底部遮罩 + 英文字幕</option>
+                <option value="blur">底部模糊 + 英文字幕</option>
+                <option value="soft">软字幕 · 不修改画面</option>
+              </select>
+            </label>
+            <label class="switch-field">
+              <span><strong>音色克隆</strong><small>仅克隆已获合法授权的声音</small></span>
+              <input id="clone_voice" data-option="clone_voice" type="checkbox" role="switch" checked>
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary><span>高级对齐、画面与降级策略</span><span class="summary-plus">+</span></summary>
+            <div class="advanced-body">
+              <div class="subsection-label">时间轴与重试</div>
+              <div class="advanced-grid">
+                <label class="field compact"><span>源语言代码</span><input data-option="source_language" value="zh" placeholder="zh"></label>
+                <label class="field compact"><span>前向借音上限 / 秒</span><input data-option="max_borrow_before" type="number" min="0" max="10" step="0.1" value="1.2"></label>
+                <label class="field compact"><span>后向借音上限 / 秒</span><input data-option="max_borrow_after" type="number" min="0" max="10" step="0.1" value="1.8"></label>
+                <label class="field compact"><span>间隙安全距离 / 秒</span><input data-option="gap_safety" type="number" min="0" max="1" step="0.01" value="0.12"></label>
+                <label class="field compact"><span>超长重译次数</span><input data-option="max_retranslation_retries" type="number" min="0" max="3" step="1" value="1"></label>
+                <label class="field compact"><span>背景声音量</span><input data-option="bgm_volume" type="number" min="0" max="2" step="0.05" value="0.82"></label>
+              </div>
+              <div class="check-grid">
+                <label class="check"><input data-option="allow_gap_borrowing" type="checkbox" checked><span>允许借用已检测的静音间隙</span></label>
+                <label class="check"><input data-option="bilingual" type="checkbox"><span>生成中英双语字幕</span></label>
+                <label class="check"><input data-option="skip_unfit" type="checkbox"><span>无法对齐时跳过该句并报告</span></label>
+                <label class="check danger-check"><input data-option="allow_degraded_audio" type="checkbox"><span>允许未分离的降级原音轨（可能残留中文）</span></label>
+              </div>
+
+              <div class="subsection-label">字幕样式</div>
+              <div class="advanced-grid">
+                <label class="field compact wide"><span>字体族或字体文件路径</span><input data-option="subtitle_font" value="Noto Sans CJK SC"></label>
+                <label class="field compact"><span>字号基准</span><input data-option="subtitle_font_size" type="number" min="8" max="80" value="22"></label>
+                <label class="field compact"><span>底部边距基准 / px</span><input data-option="subtitle_margin_v" type="number" min="0" max="300" value="22"></label>
+                <label class="field compact"><span>左右边距基准 / px</span><input data-option="subtitle_margin_lr" type="number" min="0" max="300" value="28"></label>
+                <label class="field compact"><span>遮罩高度比例</span><input data-option="mask_height_ratio" type="number" min="0.05" max="0.45" step="0.01" value="0.18"></label>
+                <label class="field compact"><span>遮罩不透明度</span><input data-option="mask_opacity" type="number" min="0" max="1" step="0.02" value="0.58"></label>
+                <label class="field compact"><span>模糊强度</span><input data-option="blur_strength" type="number" min="1" max="64" value="18"></label>
+                <label class="field compact"><span>字幕颜色</span><input data-option="subtitle_primary_color" type="color" value="#FFFFFF"></label>
+                <label class="field compact"><span>描边颜色</span><input data-option="subtitle_outline_color" type="color" value="#000000"></label>
+              </div>
+
+              <div class="subsection-label">适配器覆盖 <small>留空则使用服务默认值；Mock 仅用于测试</small></div>
+              <div class="provider-grid">
+                <label class="field compact"><span>人声分离</span><select data-provider="separation"></select></label>
+                <label class="field compact"><span>ASR</span><select data-provider="asr"></select></label>
+                <label class="field compact"><span>说话人分离</span><select data-provider="diarization"></select></label>
+                <label class="field compact"><span>翻译</span><select data-provider="translation"></select></label>
+                <label class="field compact"><span>TTS</span><select data-provider="tts"></select></label>
+              </div>
+            </div>
+          </details>
+
+          <div id="form-policy-note" class="policy-note hidden"></div>
+          <div class="submit-row">
+            <p id="form-hint">长任务在后台执行，你可以离开此页面后通过任务 ID 恢复。</p>
+            <button id="submit-btn" class="button button-primary" type="submit" disabled>
+              <span>开始处理</span><b aria-hidden="true">→</b>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel job-panel">
+        <div class="panel-heading">
+          <div><span class="section-number">02</span><h2>任务与运行日志</h2></div>
+          <span id="job-id" class="micro-label mono">尚未创建</span>
+        </div>
+
+        <div id="empty-job" class="empty-job">
+          <div class="empty-visual" aria-hidden="true">
+            <span class="wave-line"></span><span class="wave-line"></span><span class="wave-line"></span><span class="wave-line"></span><span class="wave-line"></span><span class="wave-line"></span><span class="wave-line"></span>
+          </div>
+          <h3>你的下一版表达，从这里开始</h3>
+          <p>上传视频并开始处理后，真实阶段进度、日志和错误会显示在这里。</p>
+          <ol class="empty-steps"><li><span>1</span>探测媒体与分离人声</li><li><span>2</span>识别、翻译并合成配音</li><li><span>3</span>对齐、混音、渲染与验证</li></ol>
+        </div>
+
+        <div id="job-view" class="hidden">
+          <div class="job-status-head">
+            <div>
+              <span id="status-badge" class="status-chip neutral"><i></i><span>等待中</span></span>
+              <h3 id="stage-label">准备任务</h3>
+              <p id="job-message">等待工作线程</p>
+            </div>
+            <div class="progress-number"><span id="progress-value">0</span><small>%</small></div>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+            <div id="progress-bar" class="progress-fill" style="width:0%"></div>
+          </div>
+          <div id="stage-list" class="stage-list" aria-label="处理阶段"></div>
+          <div id="job-warnings" class="job-warnings hidden"></div>
+          <div id="error-card" class="error-card hidden">
+            <strong id="error-title">处理失败</strong>
+            <p id="error-message"></p>
+            <details id="error-details-wrap" class="hidden"><summary>查看技术细节</summary><pre id="error-details"></pre></details>
+          </div>
+          <div class="log-heading"><span>运行日志</span><button id="toggle-logs" class="inline-button" type="button">折叠</button></div>
+          <pre id="log-view" class="log-view" aria-live="polite" aria-label="任务运行日志"></pre>
+          <div class="job-action-row">
+            <button id="cancel-job-btn" class="button button-quiet hidden" type="button">取消任务</button>
+            <button id="resume-btn" class="button button-secondary hidden" type="button">从检查点继续</button>
+            <button id="edit-translations-btn" class="button button-secondary hidden" type="button">校对 / 局部重生成</button>
+            <a id="report-link" class="button button-quiet hidden" data-artifact="report" href="#">处理报告</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="results-section" class="panel results-panel hidden">
+      <div class="panel-heading">
+        <div><span class="section-number">03</span><h2>预览与产物</h2></div>
+        <span id="result-note" class="micro-label">等待结果</span>
+      </div>
+      <div id="quality-gate" class="quality-gate hidden">
+        <strong id="quality-title">质量验收</strong>
+        <span id="quality-detail"></span>
+      </div>
+      <div class="video-grid">
+        <figure class="video-card">
+          <figcaption><span>SOURCE</span>原视频</figcaption>
+          <video id="source-video" controls preload="metadata" playsinline></video>
+        </figure>
+        <figure class="video-card result-video-card">
+          <figcaption><span>DUBBED</span>结果视频</figcaption>
+          <video id="result-video" controls preload="metadata" playsinline></video>
+          <div id="result-video-empty" class="video-empty">结果视频尚未生成</div>
+        </figure>
+      </div>
+      <div class="download-grid">
+        <a class="download-card" data-artifact="video" href="#"><span class="download-icon">↓</span><span><strong>配音视频</strong><small>MP4 · 含音轨与字幕</small></span></a>
+        <a class="download-card" data-artifact="subtitles" href="#"><span class="download-icon">↓</span><span><strong>英文字幕</strong><small>SRT · 最终音频时间轴</small></span></a>
+        <a class="download-card" data-artifact="timeline" href="#"><span class="download-icon">↓</span><span><strong>时间轴</strong><small>JSON · 变速 / 借音 / 校验</small></span></a>
+        <a class="download-card" data-artifact="report" href="#"><span class="download-icon">↓</span><span><strong>处理报告</strong><small>JSON · 适配器 / 警告 / 失败</small></span></a>
+        <a class="download-card hidden" data-artifact="ass" href="#"><span class="download-icon">↓</span><span><strong>ASS 字幕</strong><small>ASS · 含样式与精确时间</small></span></a>
+        <a class="download-card hidden" data-artifact="bilingual_subtitles" href="#"><span class="download-icon">↓</span><span><strong>双语字幕</strong><small>SRT · 英文与原文</small></span></a>
+        <a class="download-card hidden" data-artifact="quality_report" href="#"><span class="download-icon">↓</span><span><strong>第二阶段质量报告</strong><small>JSON · 指标 / 验收 / 复现</small></span></a>
+        <a class="download-card hidden" data-artifact="quality_report_md" href="#"><span class="download-icon">↓</span><span><strong>质量报告 Markdown</strong><small>MD · 可阅读版本</small></span></a>
+      </div>
+      <details id="version-history" class="version-history hidden">
+        <summary>历史版本与旧成品 <span id="version-count"></span></summary>
+        <div id="version-list" class="version-list"></div>
+      </details>
+    </section>
+
+    <section id="translation-panel" class="panel translation-panel hidden">
+      <div class="panel-heading translation-heading">
+        <div><span class="section-number">04</span><h2>校对、说话人与局部重生成</h2></div>
+        <span class="micro-label">不重跑分离 / ASR · 每次修订保留旧版本</span>
+      </div>
+      <p class="translation-help">可修改中文识别结果、英文译文和说话人。勾选单句后可重译或重合成；所有局部操作都会重新执行全局防重叠检查、混音和封装。音频可直接试听；若浏览器不支持 WAV，可使用下载链接。</p>
+      <div class="speaker-editor">
+        <div class="subsection-label">说话人与参考音映射 <small>修改后点击“保存映射”，再选择对应句子重合成</small></div>
+        <div id="speaker-rows" class="speaker-rows"></div>
+      </div>
+      <div class="revision-toolbar">
+        <label class="check"><input id="select-all-segments" type="checkbox"><span>全选</span></label>
+        <span id="selection-count" class="selection-count">已选 0 句</span>
+        <div class="revision-buttons">
+          <button id="align-all-btn" class="button button-quiet" type="button">仅全局重对齐</button>
+          <button id="resynth-selected-btn" class="button button-secondary" type="button">重合成选中</button>
+          <button id="retranslate-selected-btn" class="button button-secondary" type="button">重译选中</button>
+        </div>
+      </div>
+      <div class="translation-table-wrap">
+        <table class="translation-table">
+          <thead><tr><th>选择</th><th>ID / 时间 / 说话人</th><th>中文识别与校正</th><th>英文译文</th><th>单句音频</th></tr></thead>
+          <tbody id="translation-rows"></tbody>
+        </table>
+      </div>
+      <div class="submit-row translation-actions">
+        <button id="cancel-translations" class="button button-quiet" type="button">取消</button>
+        <button id="save-translations" class="button button-primary" type="button">保存修改并重合成 <b>→</b></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>AI-Video-Dubber-Web / FastAPI + FFmpeg</span>
+    <span>默认仅监听 127.0.0.1 · 请勿在无鉴权情况下暴露到公网</span>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

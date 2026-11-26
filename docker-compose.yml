@@ -1,0 +1,27 @@
+services:
+  dubber:
+    build: .
+    image: ai-video-dubber-web:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DUBBER_DATA_DIR: /data
+      DUBBER_HOST: 0.0.0.0
+      DUBBER_PORT: 8000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      TRANSLATION_MODEL: ${TRANSLATION_MODEL:-gpt-4o-mini}
+      OPENAI_ASR_MODEL: ${OPENAI_ASR_MODEL:-whisper-1}
+      OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-4o-mini-tts}
+      OPENAI_TTS_VOICE: ${OPENAI_TTS_VOICE:-alloy}
+      HF_TOKEN: ${HF_TOKEN:-}
+      DUBBER_SEPARATION_PROVIDER: ${DUBBER_SEPARATION_PROVIDER:-demucs}
+      DUBBER_ASR_PROVIDER: ${DUBBER_ASR_PROVIDER:-faster_whisper}
+      DUBBER_TRANSLATION_PROVIDER: ${DUBBER_TRANSLATION_PROVIDER:-openai_compatible}
+      DUBBER_TTS_PROVIDER: ${DUBBER_TTS_PROVIDER:-flite}
+    volumes:
+      - dubber-data:/data
+    restart: unless-stopped
+
+volumes:
+  dubber-data:

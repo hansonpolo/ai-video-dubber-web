@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-video-dubber-web"
+version = "0.2.0"
+description = "Local-first, adapter-driven video translation and dubbing web app"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{name = "AI-Video-Dubber-Web contributors"}]
+keywords = ["video", "dubbing", "translation", "tts", "asr", "ffmpeg", "fastapi"]
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "python-multipart>=0.0.9,<1",
+  "httpx>=0.27,<1",
+  "pydantic>=2.8,<3",
+  "PyYAML>=6,<7",
+  "numpy>=1.26,<3",
+]
+
+[project.optional-dependencies]
+asr = ["faster-whisper>=1.0,<2"]
+separation = ["demucs>=4.0,<5"]
+diarization = ["pyannote.audio>=3.1,<4"]
+cloning = ["f5-tts>=1.0,<2"]
+# Online neural TTS. Needs network access; not a local model and not voice cloning.
+edge = ["edge-tts>=7.3.1,<8"]
+local-ai = [
+  "faster-whisper>=1.0,<2",
+  "demucs>=4.0,<5",
+]
+dev = [
+  "pytest>=8,<9",
+  "pytest-cov>=5,<8",
+  "ruff>=0.8,<1",
+]
+
+[tool.setuptools.packages.find]
+include = ["dubber*"]
+
+[tool.setuptools.package-data]
+dubber = ["web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "sample: tests that use the user-provided sample video",
+  "real_tts: tests that invoke a real local TTS engine when available",
+  "network: tests that call an external TTS service and need explicit opt-in",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]

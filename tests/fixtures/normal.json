@@ -1,0 +1,12 @@
+{
+  "segments": [
+    {
+      "id": "s0001",
+      "start": 0.2,
+      "end": 3.4,
+      "speaker_id": "SPEAKER_00",
+      "text": "这是一句用于验证完整流程的模拟台词。",
+      "translation": "This is a short mock line for the complete pipeline test."
+    }
+  ]
+}

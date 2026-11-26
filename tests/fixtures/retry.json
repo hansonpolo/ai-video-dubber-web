@@ -1,0 +1,13 @@
+{
+  "segments": [
+    {
+      "id": "s0001",
+      "start": 0.2,
+      "end": 1.4,
+      "speaker_id": "SPEAKER_00",
+      "text": "这是一句很长而且需要精简的模拟台词。",
+      "translation": "This is a deliberately long mock translation that cannot possibly fit into the original short time slot.",
+      "short_translation": "Short line."
+    }
+  ]
+}

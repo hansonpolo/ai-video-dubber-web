@@ -1,0 +1,62 @@
+# Sample-specific profile (Three Kingdoms clip: zh -> en, Edge TTS, soft subtitles).
+# The terminology and hotwords below are tuned for that one clip. Replace or clear
+# them for other videos. Credentials stay in environment variables; no key is stored here.
+# Start with: DUBBER_CONFIG=examples/config.sanguo.yaml .venv/bin/python -m dubber
+server:
+  host: 127.0.0.1
+  port: 8020
+  data_dir: data/phase2
+  max_upload_mb: 1024
+  max_duration_seconds: 900
+  max_concurrent_jobs: 1
+  min_free_disk_mb: 16
+  log_max_entries: 2000
+
+pipeline:
+  source_language: zh
+  target_language: en
+  separation_provider: demucs
+  asr_provider: faster_whisper
+  diarization_provider: single
+  translation_provider: openai_compatible
+  tts_provider: edge
+  clone_voice: false
+  allow_degraded_audio: false
+  skip_unfit: false
+  max_tempo: 1.25
+  allow_gap_borrowing: true
+  max_retranslation_retries: 1
+  subtitle_mode: soft
+  bilingual: false
+
+adapters:
+  openai_compatible:
+    api_key_env: VISION_API_KEY
+    base_url: ${VISION_BASE_URL}
+    translation_model: ${VISION_MODEL}
+    timeout_seconds: 180
+    max_retries: 1
+    batch_size: 8
+    temperature: 0.2
+    disable_thinking: true
+    terminology:
+      诸葛亮: Zhuge Liang
+      王朗: Wang Lang
+      曹真: Cao Zhen
+      郭淮: Guo Huai
+      司马懿: Sima Yi
+      都督: Commander
+      两军阵前: before the two armies
+      社稷: the state
+      江山: the realm
+  faster_whisper:
+    model: ${WHISPER_MODEL:-base}
+    device: cpu
+    compute_type: int8
+    beam_size: 8
+    condition_on_previous_text: true
+    hallucination_silence_threshold: null
+    hotwords: 诸葛亮 王朗 曹真 郭淮 司马懿 都督 两军阵前 社稷 江山 城池 兵马
+  demucs:
+    model: htdemucs
+    device: cpu
