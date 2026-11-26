@@ -1,5 +1,7 @@
 # AI-Video-Dubber-Web
 
+[![CI](https://github.com/hansonpolo/ai-video-dubber-web/actions/workflows/ci.yml/badge.svg)](https://github.com/hansonpolo/ai-video-dubber-web/actions/workflows/ci.yml)
+
 一个可本地运行的“一拖即用”视频翻译与配音工作台，同时提供异步 HTTP API。默认流程是中文视频 → 英文配音；语言代码、提示词、适配器和字幕样式均可配置。
 
 核心不是把若干模型简单串起来，而是围绕**真实 TTS 时长、原句时间槽、静音间隙、说话人参考音和最终音频区间**做确定性对齐。无法完整容纳的台词不会被截断，也不允许英文片段相互重叠。
