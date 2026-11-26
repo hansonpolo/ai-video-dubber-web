@@ -18,7 +18,7 @@ pipeline:
   tts_fallback_provider: flite
   allow_degraded_audio: false
   skip_unfit: false
-  clone_voice: true
+  clone_voice: false
   max_tempo: 1.25
   allow_gap_borrowing: true
   max_borrow_before: 1.2

@@ -97,7 +97,7 @@ class PipelineSettings(BaseModel):
     tts_fallback_provider: str = "flite"
     allow_degraded_audio: bool = False
     skip_unfit: bool = False
-    clone_voice: bool = True
+    clone_voice: bool = False
     max_tempo: float = 1.25
     allow_gap_borrowing: bool = True
     max_borrow_before: float = 1.2

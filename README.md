@@ -275,7 +275,19 @@ Edge TTS 的音色、语速、音量和备用音色在配置档的 `adapters.edg
 
 `examples/config.sanguo.yaml` 中的 `hotwords` 和 `terminology` 是样片相关的可编辑配置，不是业务代码常量。处理其他影片时应替换为该片的人名、地名和术语，或清空以避免偏置。
 
-### 降级模式的明确含义
+### 音色克隆的能力边界
+
+**`clone_voice` 默认为 `false`**，Web 表单中的「音色克隆」也不预选。原因是：默认承诺克隆是不诚实的——五个 TTS 适配器里只有 `f5_tts` 声明支持克隆，而它尚未做过真实样片验收。
+
+| 适配器 | 支持克隆 | 备注 |
+|---|---|---|
+| `flite` | 否 | 本地普通音色 |
+| `edge` | 否 | 在线神经音色，非克隆 |
+| `openai_compatible` | 否 | 非克隆 |
+| `f5_tts` | 是 | 需要额外安装依赖与权重；**未验收**，UI 标注「未验收」 |
+| `mock` | 否 | 仅用于流程测试 |
+
+若主动勾选克隆而当前适配器不支持，UI 会在提交前提示改用标准音色，流水线继续出片并在质量报告中把 `voice_clone.status` 记为 `unavailable_or_fallback`，不会伪装成克隆结果。要真正使用克隆，需要为 `f5_tts` 安装依赖与权重，并只使用已获说话人明确授权的参考音频。
 
 - `separation_provider=none` 且 `allow_degraded_audio=false`：分离阶段失败并给出安装/降级提示。
 - `separation_provider=none` 且 `allow_degraded_audio=true`：`vocals.wav` 与 `no_vocals.wav` 都来自完整原混音。最终英文会叠加在可能仍含中文人声的原音轨上；UI、日志和报告均有显著警告。

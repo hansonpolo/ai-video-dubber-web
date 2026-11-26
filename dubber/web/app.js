@@ -134,6 +134,7 @@ function populateProviders(adapters) {
       if (info.degraded) flags.push("降级");
       if (info.installed === false || info.available === false) flags.push("未就绪");
       if (info.supports_cloning) flags.push("支持克隆");
+      if (info.supports_cloning && info.installed !== false) flags.push("未验收");
       const label = PROVIDER_LABELS[name] || name;
       option.textContent = `${label}${flags.length ? ` · ${flags.join("/")}` : ""}`;
       select.append(option);
@@ -210,8 +211,12 @@ function updatePolicyNote() {
   }
   const ttsProvider = effectiveProvider("tts");
   const target = $('[data-option="target_language"]').value.split("-")[0];
-  if ($('[data-option="clone_voice"]').checked && ttsProvider === "flite") {
-    notes.push("Flite 是普通非克隆英文 TTS；音色克隆开关不会生效，系统会明确记录这一降级。");
+  const ttsInfo = state.health?.adapters?.tts?.providers?.[ttsProvider];
+  if ($('[data-option="clone_voice"]').checked && ttsInfo && !ttsInfo.supports_cloning) {
+    notes.push(
+      `当前 TTS「${PROVIDER_LABELS[ttsProvider] || ttsProvider}」不支持音色克隆，任务将改用标准音色出片，` +
+      "并在报告中明确记录。若确需克隆，请改用已准备就绪且验收通过的克隆适配器。"
+    );
   }
   if (target !== "en" && ttsProvider === "flite") {
     notes.push("当前目标语言不是英语，而 TTS 为仅支持英语的 Flite；任务会在合成阶段给出可操作错误，请改用多语言 TTS。");
