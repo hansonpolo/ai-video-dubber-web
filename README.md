@@ -167,9 +167,17 @@ OpenAI 兼容协议的默认变量名是 `OPENAI_API_KEY`。也可以使用任�
 
 ### 4. 启动
 
+先在项目目录自检。已激活虚拟环境时可直接用 `python -m dubber doctor`。
+
 ```bash
+.venv/bin/python -m dubber doctor
 bash scripts/start.sh
 ```
+
+自检会检查 FFmpeg、ffprobe、libflite、中文字体、数据目录、监听端口和配置的适配器。
+默认不联网，也不加载模型。需要测试 Edge TTS 时，加 `--online` 获取音色列表，不会合成语音。
+`[FAIL]` 表示检查失败，命令以非零状态退出。`[WARN]` 提示可选功能受限或版本偏旧，请按需处理。
+例如，本项目曾验证 FFmpeg 和 ffprobe 4.4.2，低于 4.4 时会提示升级。
 
 打开：
 
